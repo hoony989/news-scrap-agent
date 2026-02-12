@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Global Trend Summarizer",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "side_panel",
+    "storage",
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open Global Trend Summarizer"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "src/content/index.ts"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [ "index.html" ],
+      "matches": [ "<all_urls>" ]
+    }
+  ]
+}
