@@ -1,36 +1,6 @@
 console.log('Global Trend Summarizer Content Script Loaded')
 
-let sidebarIframe: HTMLIFrameElement | null = null
-
-function toggleSidebar() {
-  if (sidebarIframe) {
-    sidebarIframe.remove()
-    sidebarIframe = null
-  } else {
-    sidebarIframe = document.createElement('iframe')
-    sidebarIframe.src = chrome.runtime.getURL('index.html')
-    sidebarIframe.style.cssText = `
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 400px;
-      height: 100vh;
-      border: none;
-      z-index: 2147483647;
-      box-shadow: -2px 0 10px rgba(0,0,0,0.5);
-      background-color: #0f172a;
-    `
-    document.body.appendChild(sidebarIframe)
-  }
-}
-
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'TOGGLE_SIDEBAR') {
-    toggleSidebar()
-    sendResponse({ status: 'toggled' })
-    return
-  }
-
   if (request.action === 'START_CAPTURE') {
     startCaptureProcess().then((data) => {
       sendResponse({ status: 'done', data })
@@ -51,10 +21,6 @@ async function startCaptureProcess() {
   // Hide scrollbars for cleaner capture
   const originalOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'
-  
-  // Hide sidebar during capture if present
-  const wasSidebarVisible = !!sidebarIframe
-  if (sidebarIframe) sidebarIframe.style.display = 'none'
 
   try {
     while (currentScroll < totalHeight) {
@@ -73,9 +39,6 @@ async function startCaptureProcess() {
     // Restore scrollbars
     document.body.style.overflow = originalOverflow
     window.scrollTo(0, 0)
-    
-    // Restore sidebar
-    if (wasSidebarVisible && sidebarIframe) sidebarIframe.style.display = 'block'
 
     return { 
       snapshots,
@@ -85,7 +48,6 @@ async function startCaptureProcess() {
 
   } catch (e) {
     document.body.style.overflow = originalOverflow
-    if (wasSidebarVisible && sidebarIframe) sidebarIframe.style.display = 'block'
     throw e
   }
 }
