@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 import { Users, BrainCircuit, QrCode, StopCircle, Copy, Check } from 'lucide-react'
 import QRCode from 'qrcode'
@@ -34,7 +34,6 @@ export default function HostDashboard() {
   const [insightVisible, setInsightVisible] = useState(false)
   const [ending, setEnding] = useState(false)
   const [copied, setCopied] = useState(false)
-  const eventSourceRef = useRef<EventSource | null>(null)
 
   const voteUrl =
     typeof window !== 'undefined'
@@ -48,13 +47,16 @@ export default function HostDashboard() {
   }, [voteUrl])
 
   useEffect(() => {
-    const es = new EventSource(`/api/sessions/${sessionId}/stream`)
-    eventSourceRef.current = es
-    es.onmessage = (e) => {
-      const data = JSON.parse(e.data) as Session
-      setSession(data)
+    const fetchSession = async () => {
+      try {
+        const res = await fetch(`/api/sessions/${sessionId}`)
+        if (res.ok) setSession(await res.json())
+      } catch {}
     }
-    return () => es.close()
+
+    fetchSession()
+    const id = setInterval(fetchSession, 2000)
+    return () => clearInterval(id)
   }, [sessionId])
 
   const handleEndVoting = async () => {

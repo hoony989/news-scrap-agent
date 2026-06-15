@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import db from '@/lib/db'
-import emitter from '@/lib/events'
 
 export async function POST(request: Request) {
   const { sessionId, optionId } = await request.json()
@@ -20,8 +19,6 @@ export async function POST(request: Request) {
   const vote = await db.vote.create({
     data: { sessionId, optionId },
   })
-
-  emitter.emit(`session:${sessionId}`, { type: 'vote' })
 
   return NextResponse.json(vote, { status: 201 })
 }
